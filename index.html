@@ -3,36 +3,122 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Deep Research Topics</title>
+  <title>Phoenix · Deep Research Topics</title>
   <!-- Thư viện đọc CSV từ Google Sheets -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --charcoal:   #0b0705;
+      --ember-deep: #2a0f08;
+      --ember-red:  #a5271f;
+      --ember:      #ff5a1f;
+      --ember-gold: #ffb148;
+      --ash:        #6b544a;
+      --smoke:      #f4e9df;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #090d16;
-      color: #f8fafc;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--smoke);
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
       padding: 20px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 90% 60% at 50% 115%, rgba(255,90,31,0.55) 0%, rgba(165,39,31,0.28) 35%, transparent 65%),
+        radial-gradient(ellipse 70% 40% at 50% 100%, rgba(255,177,72,0.25) 0%, transparent 60%),
+        var(--charcoal);
     }
+
+    /* --- Ember particle field --- */
+    .embers {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .ember-particle {
+      position: absolute;
+      bottom: -20px;
+      width: var(--size, 5px);
+      height: var(--size, 5px);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--ember-gold) 0%, var(--ember) 60%, transparent 100%);
+      opacity: 0;
+      animation: rise var(--dur, 8s) ease-in var(--delay, 0s) infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translate(0, 0) scale(1);   opacity: 0; }
+      10%  { opacity: 0.9; }
+      80%  { opacity: 0.5; }
+      100% { transform: translate(var(--drift, 20px), -105vh) scale(0.3); opacity: 0; }
+    }
+
+    /* --- Identity mark --- */
+    .brand {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    .phoenix-mark {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 0 10px rgba(255,90,31,0.55));
+      animation: breathe 3.2s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(255,90,31,0.45)); transform: scale(1); }
+      50%      { filter: drop-shadow(0 0 16px rgba(255,177,72,0.75)); transform: scale(1.04); }
+    }
+    .wordmark {
+      font-family: "Cinzel", serif;
+      font-weight: 700;
+      font-size: 1.9rem;
+      letter-spacing: 4px;
+      background: linear-gradient(180deg, var(--ember-gold) 0%, var(--ember) 65%, var(--ember-red) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .tagline {
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--ash);
+      margin-top: 4px;
+    }
+
     .card {
-      background: #131c2e;
-      border: 1px solid #174a35;
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(42,15,8,0.75) 0%, rgba(11,7,5,0.9) 100%);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,90,31,0.25);
       border-radius: 20px;
       padding: 40px 30px;
       max-width: 520px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55), 0 0 40px rgba(255,90,31,0.06);
     }
     .category-badge {
       display: inline-block;
-      background: rgba(56, 189, 248, 0.12);
-      color: #f86538;
-      border: 1px solid rgba(9, 19, 23, 0.25)
+      background: rgba(255, 90, 31, 0.12);
+      color: var(--ember-gold);
+      border: 1px solid rgba(255,177,72,0.3);
       font-size: 0.85rem;
       font-weight: 600;
       letter-spacing: 0.5px;
@@ -40,9 +126,10 @@
       border-radius: 999px;
       margin-bottom: 24px;
       text-transform: uppercase;
+      min-height: 32px;
     }
     .topic-display {
-      font-size: 2rem;
+      font-size: 1.85rem;
       font-weight: 700;
       line-height: 1.3;
       color: #ffffff;
@@ -56,7 +143,7 @@
       font-size: 2.8rem;
       font-weight: 700;
       font-family: "SF Mono", Monaco, Consolas, monospace;
-      color: #fbbf24;
+      color: var(--ember-gold);
       margin-bottom: 30px;
       letter-spacing: 1px;
     }
@@ -76,80 +163,246 @@
       transition: all 0.2s ease;
     }
     .btn-primary {
-      background: #2563eb;
-      color: #ffffff;
+      background: linear-gradient(135deg, var(--ember-gold) 0%, var(--ember) 55%, var(--ember-red) 100%);
+      color: #1a0a05;
       flex: 2;
+      box-shadow: 0 6px 18px rgba(255,90,31,0.35);
     }
-    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 8px 22px rgba(255,90,31,0.5); }
     .btn-secondary {
-      background: #1e293b;
-      color: #94a3b8;
-      border: 1px solid #334155;
+      background: rgba(255,255,255,0.04);
+      color: #d8c9bf;
+      border: 1px solid rgba(255,177,72,0.2);
       flex: 1;
     }
-    .btn-secondary:hover {
-      background: #334155;
-      color: #f8fafc;
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(255,90,31,0.12);
+      color: var(--smoke);
+    }
+    .topic-count {
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: var(--ash);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ember-particle, .phoenix-mark { animation: none !important; }
+    }
+
+    /* --- Spin animation states --- */
+    .topic-display.spinning {
+      animation: spin-blur 0.08s linear infinite;
+    }
+    @keyframes spin-blur {
+      0%   { filter: blur(0px);   opacity: 1;   transform: translateY(0); }
+      50%  { filter: blur(1.5px); opacity: 0.6; transform: translateY(-4px); }
+      100% { filter: blur(0px);   opacity: 1;   transform: translateY(0); }
+    }
+    .topic-display.landed {
+      animation: land-pop 0.4s ease-out;
+    }
+    @keyframes land-pop {
+      0%   { transform: scale(0.9); opacity: 0.4; }
+      60%  { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .category-badge.spinning {
+      animation: badge-flicker 0.08s linear infinite;
+    }
+    @keyframes badge-flicker {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
     }
   </style>
 </head>
 <body>
 
+  <div class="embers" id="embers"></div>
+
+  <div class="brand">
+    <svg class="phoenix-mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="flameGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ffd580"/>
+          <stop offset="45%" stop-color="#ff8a1f"/>
+          <stop offset="100%" stop-color="#a5271f"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#flameGrad)" d="
+        M50 6
+        C56 18 66 22 70 32
+        C76 24 88 24 92 30
+        C86 34 82 40 82 48
+        C82 60 72 66 62 66
+        C68 72 68 82 62 90
+        C58 80 52 76 50 68
+        C48 76 42 80 38 90
+        C32 82 32 72 38 66
+        C28 66 18 60 18 48
+        C18 40 14 34 8 30
+        C12 24 24 24 30 32
+        C34 22 44 18 50 6
+        Z" />
+    </svg>
+    <div class="wordmark">PHOENIX</div>
+    <div class="tagline">Deep Research Topics</div>
+  </div>
+
   <div class="card">
     <div class="category-badge" id="category">Category</div>
-    <div class="topic-display" id="topic">Bấm nút để quay chủ đề</div>
+    <div class="topic-display" id="topic">Press the button to receive the theme</div>
     
-    <div class="timer" id="timer">02:00</div>
+    <div class="timer" id="timer">10:00</div>
 
     <div class="btn-group">
-      <button class="btn-primary" onclick="getRandomTopic()">🎲 Spin</button>
-      <button class="btn-secondary" onclick="toggleTimer()">⏱️ Chạy / Dừng</button>
-      <button class="btn-secondary" onclick="resetTimer()">🔄 Reset</button>
+      <button class="btn-primary" id="spin-btn" onclick="getRandomTopic()">🎲 Spin</button>
+      <button class="btn-secondary" id="timer-btn" onclick="toggleTimer()">⏱️ Run / Stop</button>
+      <button class="btn-secondary" id="reset-btn" onclick="resetTimer()">🔄 Reset</button>
     </div>
+    <div class="topic-count" id="count-display">Loading data...</div>
   </div>
 
   <script>
-    // 1. Dán URL xuất bản dạng CSV từ Google Sheets của bạn vào đây:
-    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRLfBx_eWg_Z3r5oCAyd2xs41vgpo3z4fin75bdTB-qIXeQrFwlt85nq0nZNpQNBbbTXOCnrJr6Wnhk/pubhtml';
+    // Khởi tạo particle hiệu ứng than hồng
+    (function spawnEmbers() {
+      const container = document.getElementById('embers');
+      const count = 18;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'ember-particle';
+        const size = (Math.random() * 4 + 2).toFixed(1);
+        const left = (Math.random() * 100).toFixed(1);
+        const dur = (Math.random() * 5 + 6).toFixed(1);
+        const delay = (Math.random() * 9).toFixed(1);
+        const drift = (Math.random() * 60 - 30).toFixed(0);
+        p.style.setProperty('--size', `${size}px`);
+        p.style.setProperty('--dur', `${dur}s`);
+        p.style.setProperty('--delay', `${delay}s`);
+        p.style.setProperty('--drift', `${drift}px`);
+        p.style.left = `${left}%`;
+        container.appendChild(p);
+      }
+    })();
 
-    // Danh sách mặc định ban đầu
-    let topics = [
-      { category: "Motivation", topic: "Self-control" },
-      { category: "Social", topic: "Regret" },
-      { category: "Cognitive Biases", topic: "Anchoring" },
-      { category: "Happiness", topic: "Purpose" },
-      { category: "Well - being", topic: "Mental resilience" },
-      { category: "Basic Game Theory", topic: "Prisoner's Dilemma" },
-      { category: "Human behavior", topic: "Trust" }
-    ];
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRLfBx_eWg_Z3r5oCAyd2xs41vgpo3z4fin75bdTB-qIXeQrFwlt85nq0nZNpQNBbbTXOCnrJr6Wnhk/pub?output=csv';
 
-    // Đọc dữ liệu tự động từ Google Sheets
-    if (SHEET_CSV_URL !== 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRLfBx_eWg_Z3r5oCAyd2xs41vgpo3z4fin75bdTB-qIXeQrFwlt85nq0nZNpQNBbbTXOCnrJr6Wnhk/pubhtml') {
-      Papa.parse(SHEET_CSV_URL, {
-        download: true,
-        header: true,
-        complete: function(results) {
-          if (results.data && results.data.length > 0) {
-            // Lọc ra các dòng có dữ liệu topic
-            topics = results.data.filter(row => row.topic && row.topic.trim() !== "");
+    let topics = [];
+
+    Papa.parse(SHEET_CSV_URL, {
+      download: true,
+      header: false,
+      skipEmptyLines: true,
+      complete: function(results) {
+        const rows = results.data;
+        if (!rows || rows.length === 0) return;
+
+        let catIdx = -1;
+        let topicIdx = -1;
+        let startRow = 0;
+
+        for (let i = 0; i < Math.min(rows.length, 10); i++) {
+          for (let j = 0; j < rows[i].length; j++) {
+            const val = String(rows[i][j]).trim().toLowerCase();
+            if (val === 'category') catIdx = j;
+            if (val === 'topic') topicIdx = j;
+          }
+          if (catIdx !== -1 && topicIdx !== -1) {
+            startRow = i + 1;
+            break;
           }
         }
-      });
+
+        if (topicIdx === -1) {
+          catIdx = 1;
+          topicIdx = 2;
+          startRow = 0;
+        }
+
+        topics = [];
+        for (let i = startRow; i < rows.length; i++) {
+          const row = rows[i];
+          const topicVal = row[topicIdx] ? String(row[topicIdx]).trim() : '';
+          const catVal = row[catIdx] ? String(row[catIdx]).trim() : 'General';
+          
+          if (topicVal !== "" && topicVal.toLowerCase() !== "topic") {
+            topics.push({ category: catVal, topic: topicVal });
+          }
+        }
+
+        document.getElementById('count-display').innerText = `Loaded: ${topics.length} topics`;
+      },
+      error: function(err) {
+        console.error("Lỗi:", err);
+        document.getElementById('count-display').innerText = "Sheet data connection error!";
+      }
+    });
+
+    let isSpinning = false;
+    const SPIN_DURATION = 2500; // Thời gian quay lý tưởng: 2.5 giây
+
+    function setButtonsDisabled(disabled) {
+      document.getElementById('spin-btn').disabled = disabled;
+      document.getElementById('timer-btn').disabled = disabled;
+      document.getElementById('reset-btn').disabled = disabled;
     }
 
     function getRandomTopic() {
-      if (topics.length === 0) return;
-      const index = Math.floor(Math.random() * topics.length);
-      const selected = topics[index];
-      
-      document.getElementById('topic').innerText = selected.topic.trim();
-      document.getElementById('category').innerText = (selected.category || "General").trim();
-      
-      resetTimer();
+      if (topics.length === 0 || isSpinning) return;
+
+      const topicEl = document.getElementById('topic');
+      const categoryEl = document.getElementById('category');
+
+      isSpinning = true;
+      setButtonsDisabled(true);
+
+      // Tạm dừng timer nếu đang chạy trước khi spin
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+
+      topicEl.classList.remove('landed');
+      topicEl.classList.add('spinning');
+      categoryEl.classList.add('spinning');
+
+      const startTime = Date.now();
+
+      function tick() {
+        const elapsed = Date.now() - startTime;
+
+        const flash = topics[Math.floor(Math.random() * topics.length)];
+        topicEl.innerText = flash.topic;
+        categoryEl.innerText = flash.category || "General";
+
+        if (elapsed >= SPIN_DURATION) {
+          const finalPick = topics[Math.floor(Math.random() * topics.length)];
+          topicEl.innerText = finalPick.topic;
+          categoryEl.innerText = finalPick.category || "General";
+
+          topicEl.classList.remove('spinning');
+          categoryEl.classList.remove('spinning');
+          topicEl.classList.add('landed');
+
+          setButtonsDisabled(false);
+          isSpinning = false;
+          resetTimer();
+          return;
+        }
+
+        const progress = elapsed / SPIN_DURATION;
+        const nextInterval = 50 + Math.pow(progress, 2) * 220;
+        setTimeout(tick, nextInterval);
+      }
+
+      tick();
     }
 
-    // Logic bộ đếm thời gian (Mặc định 2 phút)
-    let defaultTime = 120;
+    // Bộ đếm 10 phút (600s)
+    let defaultTime = 600;
     let timeLeft = defaultTime;
     let timerId = null;
 
@@ -160,6 +413,7 @@
     }
 
     function toggleTimer() {
+      if (isSpinning) return;
       if (timerId) {
         clearInterval(timerId);
         timerId = null;
