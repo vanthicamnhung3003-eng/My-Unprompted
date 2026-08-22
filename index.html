@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deep Research Topics</title>
+  <!-- Thư viện đọc CSV từ Google Sheets -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      background: #131c2e;
+      border: 1px solid #174a35;
+      border-radius: 20px;
+      padding: 40px 30px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .category-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.12);
+      color: #f86538;
+      border: 1px solid rgba(9, 19, 23, 0.25)
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+    }
+    .topic-display {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #ffffff;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+    .timer {
+      font-size: 2.8rem;
+      font-weight: 700;
+      font-family: "SF Mono", Monaco, Consolas, monospace;
+      color: #fbbf24;
+      margin-bottom: 30px;
+      letter-spacing: 1px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    button {
+      border: none;
+      outline: none;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+      flex: 2;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary {
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      flex: 1;
+    }
+    .btn-secondary:hover {
+      background: #334155;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="category-badge" id="category">Category</div>
+    <div class="topic-display" id="topic">Bấm nút để quay chủ đề</div>
+    
+    <div class="timer" id="timer">02:00</div>
+
+    <div class="btn-group">
+      <button class="btn-primary" onclick="getRandomTopic()">🎲 Spin</button>
+      <button class="btn-secondary" onclick="toggleTimer()">⏱️ Chạy / Dừng</button>
+      <button class="btn-secondary" onclick="resetTimer()">🔄 Reset</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. Dán URL xuất bản dạng CSV từ Google Sheets của bạn vào đây:
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRLfBx_eWg_Z3r5oCAyd2xs41vgpo3z4fin75bdTB-qIXeQrFwlt85nq0nZNpQNBbbTXOCnrJr6Wnhk/pubhtml';
+
+    // Danh sách mặc định ban đầu
+    let topics = [
+      { category: "Motivation", topic: "Self-control" },
+      { category: "Social", topic: "Regret" },
+      { category: "Cognitive Biases", topic: "Anchoring" },
+      { category: "Happiness", topic: "Purpose" },
+      { category: "Well - being", topic: "Mental resilience" },
+      { category: "Basic Game Theory", topic: "Prisoner's Dilemma" },
+      { category: "Human behavior", topic: "Trust" }
+    ];
+
+    // Đọc dữ liệu tự động từ Google Sheets
+    if (SHEET_CSV_URL !== 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRLfBx_eWg_Z3r5oCAyd2xs41vgpo3z4fin75bdTB-qIXeQrFwlt85nq0nZNpQNBbbTXOCnrJr6Wnhk/pubhtml') {
+      Papa.parse(SHEET_CSV_URL, {
+        download: true,
+        header: true,
+        complete: function(results) {
+          if (results.data && results.data.length > 0) {
+            // Lọc ra các dòng có dữ liệu topic
+            topics = results.data.filter(row => row.topic && row.topic.trim() !== "");
+          }
+        }
+      });
+    }
+
+    function getRandomTopic() {
+      if (topics.length === 0) return;
+      const index = Math.floor(Math.random() * topics.length);
+      const selected = topics[index];
+      
+      document.getElementById('topic').innerText = selected.topic.trim();
+      document.getElementById('category').innerText = (selected.category || "General").trim();
+      
+      resetTimer();
+    }
+
+    // Logic bộ đếm thời gian (Mặc định 2 phút)
+    let defaultTime = 120;
+    let timeLeft = defaultTime;
+    let timerId = null;
+
+    function renderTime() {
+      const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const secs = String(timeLeft % 60).padStart(2, '0');
+      document.getElementById('timer').innerText = `${mins}:${secs}`;
+    }
+
+    function toggleTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      } else {
+        timerId = setInterval(() => {
+          if (timeLeft > 0) {
+            timeLeft--;
+            renderTime();
+          } else {
+            clearInterval(timerId);
+            timerId = null;
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      timeLeft = defaultTime;
+      renderTime();
+    }
+  </script>
+</body>
+</html>
